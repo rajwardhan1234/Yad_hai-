@@ -21,6 +21,7 @@ class AskRequest(BaseModel):
     video_url: str
     question: str
     current_time: float | None = None
+    history: list[dict] = []
 
 
 class QuizRequest(BaseModel):
@@ -35,7 +36,12 @@ def ask_endpoint(req: AskRequest):
     try:
         transcript_text = get_transcript_text(req.video_url, max_seconds=req.current_time)
         up_to_now = req.current_time is not None
-        answer = ask_tutor(transcript_text, req.question, up_to_current_time=up_to_now)
+        answer = ask_tutor(
+            transcript_text,
+            req.question,
+            history=req.history,
+            up_to_current_time=up_to_now,
+        )
         return {"answer": answer}
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc))
